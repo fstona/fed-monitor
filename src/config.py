@@ -104,6 +104,14 @@ SERIES: list[Series] = [
     # ---- Labor relationship inputs (block not rendered as a grid) --------
     Series("UNEMPLOY", "Unemployed persons", "labor_calc", "thousands", "M", "level"),
     Series("CLF16OV", "Civilian labor force", "labor_calc", "thousands", "M", "level"),
+    Series("JTSJOR", "Job openings rate (JOLTS)", "labor_calc", "%", "M", "level"),
+
+    # ---- Wages & unit labor costs (Clarida's lens; block not a grid) ------
+    Series("ULCNFB", "Unit labor costs (nonfarm business)", "wages", "index", "Q", "yoy"),
+    Series("OPHNFB", "Productivity (output per hour)", "wages", "index", "Q", "yoy"),
+    Series("COMPNFB", "Compensation per hour", "wages", "index", "Q", "yoy"),
+    Series("ECIWAG", "ECI wages & salaries", "wages", "index", "Q", "yoy"),
+    Series("FRBATLWGT3MMAUMHWGO", "Atlanta Wage Growth Tracker (3m MA)", "wages", "% median", "M", "level"),
 
     # ---- Policy-rule inputs (not shown as standalone charts) --------------
     Series("DFEDTARU", "Fed funds target (upper)", "policy", "%", "D", "level"),

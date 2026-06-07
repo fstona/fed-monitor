@@ -251,25 +251,66 @@ def tab_labor() -> None:
                 "ratio", start="2001-01-01", hlines=[(1.0, "θ = 1 (full employment)")]),
                 use_container_width=True)
 
-        cf1, cf2 = st.columns(2)
-        with cf1:
+        q1, q2 = st.columns(2)
+        with q1:
+            st.plotly_chart(charts.multiline(
+                "Quits & job-openings rates — voluntary churn = confidence",
+                {"Quits rate": load("JTSQUR"), "Job-openings rate": load("JTSJOR")},
+                "% ", start="2001-01-01"), use_container_width=True)
+        with q2:
             st.plotly_chart(charts.multiline(
                 "Unemployment vs FERU (u* = √(u·v))",
                 {"Unemployment u": df["u"], "FERU u*": df["feru"]},
                 "%", start="2001-01-01"), use_container_width=True)
-        with cf2:
+
+        g1, g2 = st.columns(2)
+        with g1:
+            st.plotly_chart(charts.multiline(
+                "Unemployment gap (u − u*)", {"gap": df["gap"]}, "pp",
+                start="2001-01-01", hlines=[(0.0, "efficient (gap = 0)")]),
+                use_container_width=True)
+        with g2:
             st.plotly_chart(beveridge_curve(df), use_container_width=True)
 
-        st.plotly_chart(charts.multiline(
-            "Unemployment gap (u − u*)", {"gap": df["gap"]}, "pp",
-            start="2001-01-01", hlines=[(0.0, "efficient (gap = 0)")]),
-            use_container_width=True)
-
         last = df.iloc[-1]
+        quits = load("JTSQUR")
         st.caption(
             f"Latest ({df.index[-1]:%b %Y}): θ = {last['tightness']:.2f}, "
             f"u = {last['u']:.2f}%, v = {last['v']:.2f}%, FERU = {last['feru']:.2f}%, "
-            f"gap = {last['gap']:+.2f}pp. θ above 1 and a negative gap signal a tight market."
+            f"gap = {last['gap']:+.2f}pp, quits = {quits.iloc[-1]:.1f}% "
+            f"(vs ~2.3% at the 2022 peak). θ above 1, a negative gap, and a high quits "
+            f"rate all signal a tight market; falling quits flag cooling."
+        )
+
+        # --- Wages & unit labor costs (Clarida's lens) --------------------
+        st.markdown("**Wages & unit labor costs — the supercore driver (Clarida's lens)**")
+        w1, w2 = st.columns(2)
+        with w1:
+            wages = {
+                "ECI total comp (y/y)": yoy("ECIALLCIV", 4),
+                "ECI wages & salaries (y/y)": yoy("ECIWAG", 4),
+                "Atlanta Wage Tracker (median)": load("FRBATLWGT3MMAUMHWGO"),
+                "Avg hourly earnings (y/y)": yoy("CES0500000003", 12),
+            }
+            st.plotly_chart(charts.multiline("Wage growth is decelerating", wages, "%",
+                            start="2015-01-01"), use_container_width=True)
+        with w2:
+            ulc = {
+                "Compensation/hour (y/y)": yoy("COMPNFB", 4),
+                "Productivity (y/y)": yoy("OPHNFB", 4),
+                "Unit labor costs (y/y)": yoy("ULCNFB", 4),
+                "Supercore PCE (y/y)": indicators.yoy(load("IA001260M"), 12),
+            }
+            st.plotly_chart(charts.multiline(
+                "Unit labor costs vs supercore (ULC = comp − productivity)", ulc, "%",
+                start="2015-01-01", hlines=[(config.INFLATION_TARGET, "2% target")]),
+                use_container_width=True)
+        st.caption(
+            "Clarida's point (New-Keynesian Phillips Curve): inflation tracks **unit labor "
+            "costs** — wages net of productivity — not raw wages. Wage growth eased to ~3.6%, "
+            "but with productivity ~2.8% ULC is only ~0.5–2%, consistent with 2% inflation. "
+            "Supercore is the most labor-intensive bucket, so it should follow ULC down as the "
+            "labor market rebalances."
         )
     except Exception as exc:  # noqa: BLE001
         st.error(f"Labor tab could not be built: {exc}")

@@ -19,16 +19,16 @@ RECESSION = "USREC"  # NBER recession indicator (monthly, 1 = recession)
 def base_fig(title: str, yaxis_title: str = "") -> go.Figure:
     fig = go.Figure()
     fig.update_layout(
-        # Title pinned top-left; extra top margin leaves room for the legend
-        # to sit *below* the title rather than overlapping it.
-        title=dict(text=title, x=0, xanchor="left", y=0.97, yanchor="top",
-                   font=dict(size=14)),
-        height=380,
-        margin=dict(l=10, r=10, t=78, b=10),
+        # Title pinned top-left; legend placed BELOW the plot so it grows
+        # downward and never collides with the title, no matter how many
+        # series wrap across rows.
+        title=dict(text=title, x=0, xanchor="left", font=dict(size=14)),
+        height=400,
+        margin=dict(l=10, r=10, t=44, b=70),
         yaxis_title=yaxis_title,
         hovermode="x unified",
         template="plotly_white",
-        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, xanchor="left"),
+        legend=dict(orientation="h", yanchor="top", y=-0.16, x=0, xanchor="left"),
         colorway=PALETTE,
     )
     return fig
